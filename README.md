@@ -63,6 +63,8 @@ Sur Android ou ordinateur : menu du navigateur ▸ « Installer l'application »
 - Écran de chargement : le livre au centre, éclairé par une lumière vacillante, au lancement et avec le bouton ⟳.
   Les actualisations automatiques (retour dans l'appli) restent silencieuses pour ne pas masquer la lecture.
 - La position de lecture est enregistrée toutes les 2 secondes (au lieu de 5).
+- **Mini-lecteur** : dès qu'une histoire est lancée, un bandeau apparaît en bas de la bibliothèque avec
+  précédent, −15 s, lecture/pause, +15 s et suivant. Toucher le titre rouvre l'écran de lecture.
 
 ### Mettre à jour une installation existante
 1. Dans le dépôt GitHub du site : **Add file ▸ Upload files**, puis glissez-déposez le contenu de ce dossier

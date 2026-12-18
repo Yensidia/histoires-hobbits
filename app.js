@@ -552,6 +552,7 @@ function renderPlayerMeta() {
       <span class="n">${i + 1}</span><span class="tt">${esc(x.title)}</span></button></li>`).join('');
   updateProgressUI();
   updatePlayButton();
+  renderMini();
 }
 
 function updatePlayButton() {
@@ -559,6 +560,29 @@ function updatePlayButton() {
   const b = $('playBtn');
   b.innerHTML = playing ? ICON.pause : ICON.play;
   b.setAttribute('aria-label', playing ? 'Pause' : 'Lecture');
+  const mp = $('miniPlay');
+  mp.innerHTML = playing ? ICON.pause : ICON.play;
+  mp.setAttribute('aria-label', playing ? 'Pause' : 'Lecture');
+}
+
+/* Mini-lecteur : visible sur la bibliothèque dès qu'une histoire est chargée */
+let miniCoverKey = '';
+function renderMini() {
+  const box = $('mini');
+  const a = player.album, t = track();
+  const show = !!(a && t) && $('library').hidden === false;
+  box.hidden = !show;
+  document.body.classList.toggle('has-mini', show);
+  if (!show) return;
+  $('miniTitle').textContent = t.title;
+  $('miniSub').textContent = a.title;
+  const key = a.id + '|' + (a.coverId || '');
+  if (key !== miniCoverKey) { miniCoverKey = key; $('miniCover').innerHTML = coverHTML(a); }
+  updateMiniProgress();
+}
+function updateMiniProgress() {
+  const dur = Number.isFinite(audio.duration) ? audio.duration : 0;
+  $('miniBar').style.width = dur ? Math.min(100, (audio.currentTime / dur) * 100) + '%' : '0%';
 }
 
 function updateProgressUI() {
@@ -570,6 +594,7 @@ function updateProgressUI() {
     $('tCur').textContent = fmtTime(audio.currentTime);
   }
   $('tDur').textContent = fmtTime(dur);
+  updateMiniProgress();
 }
 
 /* Commandes écran verrouillé / casque / notifications */
@@ -675,6 +700,7 @@ function showPlayer(album) {
   }
   $('library').hidden = true;
   $('player').hidden = false;
+  renderMini();
   window.scrollTo(0, 0);
   if (player.album && player.album.id === album.id) renderPlayerMeta();
 }
@@ -684,6 +710,7 @@ function showLibrary() {
   $('library').hidden = false;
   renderToolbar();
   renderContent();
+  renderMini();
   window.scrollTo(0, libraryScroll);
 }
 
@@ -731,6 +758,12 @@ $('tracks').addEventListener('click', (e) => {
 });
 
 $('playBtn').addEventListener('click', togglePlay);
+$('miniPlay').addEventListener('click', togglePlay);
+$('miniPrev').addEventListener('click', prevTrack);
+$('miniNext').addEventListener('click', nextTrack);
+$('miniBack').addEventListener('click', () => skip(-SKIP_SECONDS));
+$('miniFwd').addEventListener('click', () => skip(SKIP_SECONDS));
+$('miniOpen').addEventListener('click', () => { if (player.album) showPlayer(player.album); });
 $('prevBtn').addEventListener('click', prevTrack);
 $('nextBtn').addEventListener('click', nextTrack);
 $('backSkipBtn').addEventListener('click', () => skip(-SKIP_SECONDS));
@@ -759,6 +792,10 @@ function init() {
   $('backBtn').innerHTML = ICON.back;
   $('prevBtn').innerHTML = ICON.prev;
   $('nextBtn').innerHTML = ICON.next;
+  $('miniPrev').innerHTML = ICON.prev;
+  $('miniNext').innerHTML = ICON.next;
+  $('miniBack').innerHTML = `${ICON.replay}<span class="n">${SKIP_SECONDS}</span>`;
+  $('miniFwd').innerHTML = `${ICON.replay}<span class="n">${SKIP_SECONDS}</span>`;
   $('backSkipBtn').innerHTML = `${ICON.replay}<span class="n">${SKIP_SECONDS}</span>`;
   $('fwdSkipBtn').innerHTML = `${ICON.replay}<span class="n">${SKIP_SECONDS}</span>`;
   updatePlayButton();

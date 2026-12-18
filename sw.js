@@ -2,7 +2,7 @@
 // (pas des histoires elles-mêmes). Réseau d'abord pour recevoir les mises à jour, cache en secours.
 // Le nettoyage ne supprime que les anciennes versions du cache de CETTE application.
 const PREFIX = 'hobbits-shell-';
-const CACHE = PREFIX + 'v2';
+const CACHE = PREFIX + 'v3';
 const SHELL = [
   './', 'index.html', 'style.css', 'app.js', 'config.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/logo.webp',
