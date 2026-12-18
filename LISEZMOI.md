@@ -55,3 +55,21 @@ Sur Android ou ordinateur : menu du navigateur ▸ « Installer l'application »
 - Si une histoire ne démarre pas, l'appli essaie automatiquement une 2ᵉ adresse de téléchargement avant d'afficher une erreur.
 - Sur l'écran de verrouillage de l'iPhone, iOS choisit lui-même d'afficher soit les boutons « morceau précédent/suivant »,
   soit les boutons ±15 s ; dans l'application, tous les boutons sont toujours présents.
+
+## Nouveautés de cette version (design « livre de contes »)
+
+- Nouveau logo (le livre de contes) : icône de l'application et écran de chargement.
+- Interface aux couleurs de la couverture : cuir brun, laiton doré, parchemin ; mode sombre « bibliothèque la nuit ».
+- Écran de chargement : le livre au centre, éclairé par une lumière vacillante, au lancement et avec le bouton ⟳.
+  Les actualisations automatiques (retour dans l'appli) restent silencieuses pour ne pas masquer la lecture.
+- La position de lecture est enregistrée toutes les 2 secondes (au lieu de 5).
+
+### Mettre à jour une installation existante
+1. Dans le dépôt GitHub du site : **Add file ▸ Upload files**, puis glissez-déposez le contenu de ce dossier
+   (y compris le dossier `icons`). Les fichiers existants sont remplacés.
+2. **Ne remplacez pas `config.js`** (il contient votre clé et l'identifiant du dossier) : il n'est pas dans cette mise à jour.
+3. **Commit changes**, attendez une à deux minutes, puis fermez complètement l'appli et rouvrez-la.
+   La progression de lecture déjà enregistrée est conservée.
+4. Sur l'écran d'accueil de l'iPhone, l'icône peut garder l'ancienne image : supprimez-la puis ajoutez-la à nouveau
+   (Safari ▸ Partager ▸ Sur l'écran d'accueil). La progression est alors à rejouer depuis le bandeau « Reprendre »,
+   mais elle est conservée tant que les données du site Safari ne sont pas effacées.

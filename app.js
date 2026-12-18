@@ -325,10 +325,45 @@ function displayedAlbums() {
   return filtered;
 }
 
-async function refresh(force = false) {
+/* ───────── Écran de chargement (logo + lumière vacillante) ─────────
+   Affiché au lancement et lors d'une actualisation manuelle ; jamais pour les
+   actualisations automatiques au retour dans l'appli (pour ne pas masquer la lecture). */
+const LOADER_MIN_MS = 1500;
+let loaderOn = false;
+let loaderSince = 0;
+let loaderHideTimer = 0;
+let loaderCapTimer = 0;
+
+function showLoader(capMs = 0) {
+  const el = $('loader');
+  clearTimeout(loaderHideTimer);
+  clearTimeout(loaderCapTimer);
+  if (!loaderOn) {
+    loaderOn = true;
+    loaderSince = Date.now();
+    el.hidden = false;
+    void el.offsetWidth; // relance la transition d'apparition
+    el.classList.add('on');
+  }
+  if (capMs) loaderCapTimer = setTimeout(hideLoader, capMs);
+}
+
+function hideLoader() {
+  if (!loaderOn) return;
+  clearTimeout(loaderCapTimer);
+  clearTimeout(loaderHideTimer);
+  const wait = Math.max(0, LOADER_MIN_MS - (Date.now() - loaderSince)); // laisse voir l'animation
+  loaderHideTimer = setTimeout(() => {
+    loaderOn = false;
+    $('loader').classList.remove('on');
+  }, wait);
+}
+
+async function refresh(force = false, { overlay = false } = {}) {
   if (!configured || scanning) return;
   if (!force && Date.now() - lastScan < 10000) return;
   scanning = true;
+  if (overlay) showLoader();
   renderToolbar();
   try {
     albums = await scan();
@@ -347,6 +382,7 @@ async function refresh(force = false) {
     scanning = false;
     renderToolbar();
     renderContent();
+    hideLoader();
   }
 }
 
@@ -355,7 +391,7 @@ async function refresh(force = false) {
 function coverHTML(album, cls = '') {
   return album.coverId
     ? `<img class="cover ${cls}" loading="lazy" decoding="async" alt="" data-cid="${esc(album.coverId)}" src="${esc(thumbUrl(album.coverId))}">`
-    : `<div class="cover ph ${cls}">${ICON.music}</div>`;
+    : `<div class="cover ph ${cls}"></div>`;
 }
 
 // Pochette introuvable : on tente l'adresse API, puis une icône.
@@ -368,7 +404,6 @@ document.addEventListener('error', (e) => {
   } else {
     const ph = document.createElement('div');
     ph.className = `${img.className} ph`;
-    ph.innerHTML = ICON.music;
     img.replaceWith(ph);
   }
 }, true);
@@ -626,7 +661,8 @@ audio.addEventListener('error', () => {
   }
 });
 
-setInterval(() => { if (!audio.paused) saveProgress(); }, 5000);
+// Position mémorisée toutes les 2 s : si l'appli est fermée, on reprend à quelques secondes près.
+setInterval(() => { if (!audio.paused) saveProgress(); }, 2000);
 
 /* ═════════════ Navigation ═════════════ */
 
@@ -664,7 +700,7 @@ $('viewBtn').addEventListener('click', () => {
   renderToolbar();
   renderContent();
 });
-$('refreshBtn').addEventListener('click', () => refresh(true));
+$('refreshBtn').addEventListener('click', () => refresh(true, { overlay: true }));
 $('search').addEventListener('input', (e) => {
   query = e.target.value;
   $('clearBtn').hidden = !query;
@@ -729,7 +765,16 @@ function init() {
   setupMediaSession();
   renderToolbar();
   renderContent();
-  refresh(true);
+
+  // Le logo est déjà visible (classe « on » dans la page). Avec une liste en cache, on le laisse au plus 2,5 s :
+  // la mise à jour continue ensuite en arrière-plan ; sans cache, on attend la fin du premier chargement.
+  loaderOn = true;
+  loaderSince = Date.now();
+  if (!configured) hideLoader();
+  else {
+    if (albums.length) loaderCapTimer = setTimeout(hideLoader, 2500);
+    refresh(true);
+  }
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js').catch(() => { /* hors HTTPS : sans impact */ });

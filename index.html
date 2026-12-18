@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Histoires pour les Hobbits</title>
   <meta name="description" content="Lecteur d'histoires audio">
-  <meta name="theme-color" content="#3F51B5">
+  <meta name="theme-color" content="#7c3b1d">
   <meta name="color-scheme" content="light dark">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Hobbits">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Histoires pour les Hobbits">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -20,6 +20,7 @@
   <!-- ───────── Bibliothèque ───────── -->
   <section id="library" class="screen">
     <header class="bar">
+      <img class="brand" src="icons/logo.webp" alt="" width="38" height="45">
       <h1>Histoires pour les Hobbits</h1>
       <div class="actions">
         <button id="viewBtn" class="icon-btn" type="button"></button>
@@ -79,6 +80,13 @@
       <ol id="tracks" class="tracks"></ol>
     </div>
   </section>
+
+  <!-- ───────── Écran de chargement : le livre éclairé par une lumière vacillante ───────── -->
+  <div id="loader" class="loader on" role="status" aria-live="polite">
+    <div class="loader-glow"></div>
+    <img class="loader-logo" src="icons/logo.webp" alt="Histoires pour les Hobbits">
+    <span class="sr">Chargement en cours…</span>
+  </div>
 
   <div id="toast" class="toast" role="status" hidden></div>
   <audio id="audio" preload="metadata" playsinline></audio>

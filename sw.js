@@ -1,9 +1,11 @@
 // Service worker : permet l'installation et l'ouverture hors connexion de l'application
 // (pas des histoires elles-mêmes). Réseau d'abord pour recevoir les mises à jour, cache en secours.
-const CACHE = 'hobbits-shell-v1';
+// Le nettoyage ne supprime que les anciennes versions du cache de CETTE application.
+const PREFIX = 'hobbits-shell-';
+const CACHE = PREFIX + 'v2';
 const SHELL = [
   './', 'index.html', 'style.css', 'app.js', 'config.js', 'manifest.webmanifest',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/logo.webp',
 ];
 
 self.addEventListener('install', (e) => {
@@ -13,7 +15,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith(PREFIX) && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
