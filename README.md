@@ -1,9 +1,10 @@
 # Histoires pour les Hobbits : version web (iPhone, iPad, Android, ordinateur)
 
-**Version 2.2** (le numéro s'affiche en bas de la liste des albums)
+**Version 2.2.1** (le numéro s'affiche en bas de la liste des albums)
 
 ## Historique des versions
 
+- **2.2.1** : le relais ne dépend plus du champ « parents » de Google (corrige l'erreur « dossier introuvable » en mode relais) ; le message d'erreur donne plus de détails.
 - **2.2** : relais Cloudflare (la clé Google n'est plus dans le dépôt public), numéro de version affiché.
 - **2.1** : mini-lecteur en bas de la bibliothèque (précédent, −15 s, lecture/pause, +15 s, suivant).
 - **2.0** : design « livre de contes », logo, écran de chargement à lumière vacillante, nom d'écran d'accueil.

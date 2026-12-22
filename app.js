@@ -6,7 +6,7 @@
    dossier Drive partagé → un sous-dossier = un album.
    ════════════════════════════════════════════════════════════ */
 
-const VERSION = '2.2';
+const VERSION = '2.2.1';
 const CFG = window.CONFIG || {};
 const API = 'https://www.googleapis.com/drive/v3/files';
 const KEY = String(CFG.API_KEY || '').trim();
@@ -188,7 +188,7 @@ async function driveJSON(url) {
   const msg = {
     400: `clé API refusée (${detail})`,
     403: `accès refusé (${detail})`,
-    404: 'dossier introuvable : vérifiez qu\'il est partagé « à toute personne disposant du lien »',
+    404: `dossier introuvable${detail ? ' (' + detail + ')' : ''} : vérifiez qu\'il est partagé « à toute personne disposant du lien »`,
   }[res.status] || `erreur ${res.status} (${detail})`;
   throw new Error(msg);
 }
