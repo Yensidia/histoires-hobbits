@@ -323,6 +323,10 @@ button { font: inherit; color: inherit; }
 .tracks .tt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tracks li.cur .n, .tracks li.cur .tt { color: var(--primary); font-weight: 700; }
 
+/* ── Numéro de version ── */
+.version { text-align: center; font-size: 0.72rem; color: var(--muted); opacity: 0.7; margin: 0; padding: 0 16px calc(18px + var(--safe-b)); }
+body.has-mini .version { padding-bottom: calc(150px + var(--safe-b)); }
+
 /* ── Mini-lecteur (pied de page de la bibliothèque) ── */
 .mini {
   position: fixed;
@@ -335,7 +339,7 @@ button { font: inherit; color: inherit; }
   box-shadow: 0 -4px 14px var(--shadow);
 }
 .mini[hidden] { display: none; }
-body.has-mini #content { padding-bottom: calc(150px + var(--safe-b)); }
+body.has-mini #content { padding-bottom: 16px; }
 body.has-mini .toast { bottom: calc(var(--safe-b) + 160px); }
 .mini-progress { position: absolute; left: 0; right: 0; top: -2px; height: 3px; background: rgba(0, 0, 0, 0.35); }
 .mini-progress span { display: block; height: 100%; width: 0; background: #e8c877; }

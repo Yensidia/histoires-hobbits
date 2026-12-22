@@ -1,5 +1,15 @@
 # Histoires pour les Hobbits : version web (iPhone, iPad, Android, ordinateur)
 
+**Version 2.2** (le numéro s'affiche en bas de la liste des albums)
+
+## Historique des versions
+
+- **2.2** : relais Cloudflare (la clé Google n'est plus dans le dépôt public), numéro de version affiché.
+- **2.1** : mini-lecteur en bas de la bibliothèque (précédent, −15 s, lecture/pause, +15 s, suivant).
+- **2.0** : design « livre de contes », logo, écran de chargement à lumière vacillante, nom d'écran d'accueil.
+- **1.0** : première version : albums, recherche, tri, liste/mosaïque, reprise de lecture, lecture en arrière-plan.
+
+
 Même application que sur Android, mais installable depuis le navigateur, sans App Store :
 albums et pochettes, affichage liste/mosaïque, recherche, tri (alphabétique, artistes, date d'ajout),
 lecture avec ±15 s, morceau précédent/suivant, reprise là où vous vous êtes arrêté,
@@ -75,3 +85,10 @@ Sur Android ou ordinateur : menu du navigateur ▸ « Installer l'application »
 4. Sur l'écran d'accueil de l'iPhone, l'icône peut garder l'ancienne image : supprimez-la puis ajoutez-la à nouveau
    (Safari ▸ Partager ▸ Sur l'écran d'accueil). La progression est alors à rejouer depuis le bandeau « Reprendre »,
    mais elle est conservée tant que les données du site Safari ne sont pas effacées.
+
+## Mise à jour : clé Google hors du dépôt (relais Cloudflare, recommandé)
+
+Cette version sait lire le dossier Drive à travers un petit relais Cloudflare qui garde la clé Google secrète
+(elle n'est plus visible dans le dépôt public). Suivez `cloudflare/GUIDE-CLOUDFLARE.md`. Votre `config.js` n'est pas
+dans le zip : une fois le relais créé, ajoutez-y la ligne `WORKER_URL: "https://hobbits.VOTRE-COMPTE.workers.dev",`
+et videz `API_KEY: ""`. Sans `WORKER_URL`, l'appli continue de fonctionner comme avant, avec la clé.

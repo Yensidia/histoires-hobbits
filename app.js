@@ -6,17 +6,20 @@
    dossier Drive partagé → un sous-dossier = un album.
    ════════════════════════════════════════════════════════════ */
 
+const VERSION = '2.2';
 const CFG = window.CONFIG || {};
 const API = 'https://www.googleapis.com/drive/v3/files';
 const KEY = String(CFG.API_KEY || '').trim();
 const FOLDER = String(CFG.FOLDER_ID || '').trim();
-const configured = !!KEY && !/^COLLEZ/i.test(KEY) && !!FOLDER;
+// Mode « relais » (recommandé) : la clé Google reste dans un worker Cloudflare, jamais dans le site.
+const WORKER = String(CFG.WORKER_URL || '').trim().replace(/\/+$/, '');
+const configured = !!FOLDER && (WORKER ? /^https:\/\//.test(WORKER) : (!!KEY && !/^COLLEZ/i.test(KEY)));
 
 // Mêmes adresses que l'application Android.
 const audioUrl = (id) => `https://drive.usercontent.google.com/download?id=${id}&export=download`;
 const thumbUrl = (id) => `https://drive.google.com/thumbnail?id=${id}&sz=w600`;
 // Secours si l'adresse ci-dessus échoue (accepte aussi les requêtes Range : lecture et déplacement).
-const apiMediaUrl = (id) => `${API}/${id}?alt=media&key=${KEY}`;
+const apiMediaUrl = (id) => (WORKER ? `${WORKER}/media/${id}` : `${API}/${id}?alt=media&key=${KEY}`);
 
 const SKIP_SECONDS = 15;
 
@@ -178,7 +181,7 @@ class NetworkError extends Error {}
 
 async function driveJSON(url) {
   let res;
-  try { res = await fetch(url); } catch { throw new NetworkError('connexion impossible'); }
+  try { res = await fetch(url); } catch { throw new NetworkError(WORKER ? 'connexion impossible (vérifiez WORKER_URL dans config.js et ALLOWED_ORIGIN dans Cloudflare)' : 'connexion impossible'); }
   if (res.ok) return res.json();
   let detail = '';
   try { detail = (await res.json()).error.message; } catch { /* corps non JSON */ }
@@ -194,14 +197,16 @@ async function listFolder(parentId) {
   const out = [];
   let token = null;
   do {
-    const p = new URLSearchParams({
-      q: `'${parentId}' in parents and trashed=false`,
-      fields: 'nextPageToken,files(id,name,mimeType,createdTime,modifiedTime)',
-      pageSize: '1000',
-      key: KEY,
-    });
+    const p = WORKER
+      ? new URLSearchParams({ parent: parentId })
+      : new URLSearchParams({
+        q: `'${parentId}' in parents and trashed=false`,
+        fields: 'nextPageToken,files(id,name,mimeType,createdTime,modifiedTime)',
+        pageSize: '1000',
+        key: KEY,
+      });
     if (token) p.set('pageToken', token);
-    const j = await driveJSON(`${API}?${p}`);
+    const j = await driveJSON(WORKER ? `${WORKER}/list?${p}` : `${API}?${p}`);
     out.push(...(j.files || []));
     token = j.nextPageToken || null;
   } while (token);
@@ -434,7 +439,7 @@ function renderContent() {
 
   if (!configured) {
     $('count').textContent = '';
-    content.innerHTML = '<p class="empty">Cette version n\'a pas de clé API Google Drive.\nVoir le fichier LISEZMOI.md pour l\'ajouter dans config.js.</p>';
+    content.innerHTML = '<p class="empty">Cette version n\'a pas de clé API Google Drive.\nVoir le fichier README.md pour l\'ajouter dans config.js.</p>';
     return;
   }
   if (!albums.length) {
@@ -786,6 +791,7 @@ window.addEventListener('pagehide', saveProgress);
 /* ═════════════ Démarrage ═════════════ */
 
 function init() {
+  $('version').textContent = 'Version ' + VERSION;
   $('searchIcon').innerHTML = ICON.search;
   $('clearBtn').innerHTML = ICON.clear;
   $('sortIcon').innerHTML = ICON.sort;
