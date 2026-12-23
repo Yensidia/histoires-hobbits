@@ -6,7 +6,7 @@
    dossier Drive partagé → un sous-dossier = un album.
    ════════════════════════════════════════════════════════════ */
 
-const VERSION = '2.2.1';
+const VERSION = '2.3';
 const CFG = window.CONFIG || {};
 const API = 'https://www.googleapis.com/drive/v3/files';
 const KEY = String(CFG.API_KEY || '').trim();
@@ -19,7 +19,12 @@ const configured = !!FOLDER && (WORKER ? /^https:\/\//.test(WORKER) : (!!KEY && 
 const audioUrl = (id) => `https://drive.usercontent.google.com/download?id=${id}&export=download`;
 const thumbUrl = (id) => `https://drive.google.com/thumbnail?id=${id}&sz=w600`;
 // Secours si l'adresse ci-dessus échoue (accepte aussi les requêtes Range : lecture et déplacement).
-const apiMediaUrl = (id) => (WORKER ? `${WORKER}/media/${id}` : `${API}/${id}?alt=media&key=${KEY}`);
+// `parent` : dossier qui contient le fichier (aide le relais à vérifier l'appartenance avec très peu d'appels à Google).
+const apiMediaUrl = (id, parent) => (WORKER
+  ? `${WORKER}/media/${id}${parent ? `?album=${encodeURIComponent(parent)}` : ''}`
+  : `${API}/${id}?alt=media&key=${KEY}`);
+// Dossier parent d'un album : lui-même, sauf pour un mp3 posé directement à la racine (un seul morceau, id du fichier).
+const parentOf = (a) => (a && a.tracks && a.tracks.length === 1 && a.tracks[0].id === a.id ? FOLDER : a && a.id);
 
 const SKIP_SECONDS = 15;
 
@@ -162,9 +167,9 @@ async function fetchRange(url, n) {
 }
 
 /** null = échec de lecture (on réessaiera) ; objet = lecture faite (éventuellement vide). */
-async function readTags(id) {
+async function readTags(id, parent) {
   try {
-    const url = apiMediaUrl(id);
+    const url = apiMediaUrl(id, parent);
     let buf = await fetchRange(url, 256 * 1024);
     if (buf.length >= 10 && buf[0] === 0x49 && buf[1] === 0x44 && buf[2] === 0x33) {
       const size = synchsafe(buf, 6) + 10;
@@ -231,11 +236,11 @@ async function pool(items, n, fn) {
 let tagCache = store.getJSON('tags_v1', {});
 const tagSeen = new Set();
 
-async function getTags(doc) {
+async function getTags(doc, parent) {
   const key = `${doc.id}@${doc.modifiedTime}`;
   tagSeen.add(key);
   if (tagCache[key]) return tagCache[key];
-  const t = await readTags(doc.id);
+  const t = await readTags(doc.id, parent);
   if (t) { tagCache[key] = t; return t; }
   return { title: '', artist: '', albumArtist: '', album: '', year: '' };
 }
@@ -256,7 +261,7 @@ async function scanAlbum(folder) {
   const cover = images.find((f) => baseName(f.name).toLowerCase() === 'cover') || images[0];
 
   const tagged = [];
-  for (const doc of audio) tagged.push([doc, await getTags(doc)]);
+  for (const doc of audio) tagged.push([doc, await getTags(doc, folder.id)]);
 
   const first = tagged[0][1];
   const artist = first.albumArtist || first.artist || 'Artiste inconnu';
@@ -289,7 +294,7 @@ async function scan() {
 
   // MP3 posés directement à la racine (sans sous-dossier) : une histoire d'un seul morceau.
   const singles = await pool(rootAudio, 3, async (a) => {
-    const tags = await getTags(a);
+    const tags = await getTags(a, FOLDER);
     const name = baseName(a.name);
     const cover = rootImages.find((i) => baseName(i.name).toLowerCase() === name.toLowerCase());
     const artist = tags.albumArtist || tags.artist || 'Artiste inconnu';
@@ -395,7 +400,7 @@ async function refresh(force = false, { overlay = false } = {}) {
 
 function coverHTML(album, cls = '') {
   return album.coverId
-    ? `<img class="cover ${cls}" loading="lazy" decoding="async" alt="" data-cid="${esc(album.coverId)}" src="${esc(thumbUrl(album.coverId))}">`
+    ? `<img class="cover ${cls}" loading="lazy" decoding="async" alt="" data-cid="${esc(album.coverId)}" data-aid="${esc(parentOf(album) || '')}" src="${esc(thumbUrl(album.coverId))}">`
     : `<div class="cover ph ${cls}"></div>`;
 }
 
@@ -405,7 +410,7 @@ document.addEventListener('error', (e) => {
   if (!(img instanceof HTMLImageElement) || !img.dataset.cid) return;
   if (!img.dataset.stage) {
     img.dataset.stage = '1';
-    img.src = apiMediaUrl(img.dataset.cid);
+    img.src = apiMediaUrl(img.dataset.cid, img.dataset.aid);
   } else {
     const ph = document.createElement('div');
     ph.className = `${img.className} ph`;
@@ -683,13 +688,28 @@ audio.addEventListener('error', () => {
     // Premier essai échoué : on bascule sur l'adresse API, en gardant la position.
     srcStage = 1;
     pendingSeek = pendingSeek || audio.currentTime || 0;
-    audio.src = apiMediaUrl(t.id);
+    audio.src = apiMediaUrl(t.id, parentOf(player.album));
     audio.play().catch(() => {});
   } else {
     toast('Lecture impossible. Vérifiez la connexion internet.');
     updatePlayButton();
+    explainFailure(t);
   }
 });
+
+// Aide au dépannage (mode relais) : demande au relais pourquoi le fichier n'est pas lisible.
+async function explainFailure(t) {
+  if (!WORKER) return;
+  try {
+    const r = await fetch(apiMediaUrl(t.id, parentOf(player.album)), { headers: { Range: 'bytes=0-0' } });
+    if (r.ok) return;
+    let msg = '';
+    try { msg = (await r.json()).error.message || ''; } catch { /* corps non JSON */ }
+    toast(`Lecture impossible (relais : erreur ${r.status}${msg ? ', ' + msg : ''}).`);
+  } catch {
+    toast('Lecture impossible : le relais est injoignable (vérifiez WORKER_URL et ALLOWED_ORIGIN).');
+  }
+}
 
 // Position mémorisée toutes les 2 s : si l'appli est fermée, on reprend à quelques secondes près.
 setInterval(() => { if (!audio.paused) saveProgress(); }, 2000);
