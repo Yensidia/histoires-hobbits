@@ -6,7 +6,7 @@
    dossier Drive partagé → un sous-dossier = un album.
    ════════════════════════════════════════════════════════════ */
 
-const VERSION = '2.3.1';
+const VERSION = '2.4';
 const CFG = window.CONFIG || {};
 const API = 'https://www.googleapis.com/drive/v3/files';
 const KEY = String(CFG.API_KEY || '').trim();
@@ -318,7 +318,7 @@ let scanning = false;
 let lastScan = 0;
 let errorMsg = '';
 let query = '';
-let sortOption = ['TITLE', 'ARTIST', 'DATE'].includes(store.get('sort')) ? store.get('sort') : 'TITLE';
+let sortOption = ['TITLE', 'ARTIST', 'DATE', 'YEAR'].includes(store.get('sort')) ? store.get('sort') : 'TITLE';
 let viewMode = store.get('view') === 'LIST' ? 'LIST' : 'GRID';
 
 function displayedAlbums() {
@@ -327,6 +327,10 @@ function displayedAlbums() {
     norm(a.title).includes(q) || norm(a.artist).includes(q) || a.tracks.some((t) => norm(t.title).includes(q)));
   if (sortOption === 'ARTIST') {
     filtered.sort((a, b) => natural(a.artist, b.artist) || natural(a.title, b.title));
+  } else if (sortOption === 'YEAR') {
+    // Chronologique (année inscrite dans les mp3) ; sans année en dernier ; à égalité, ordre alphabétique.
+    const yr = (a) => (/^\d{4}$/.test(a.year) ? Number(a.year) : Infinity);
+    filtered.sort((a, b) => (yr(a) === yr(b) ? natural(a.title, b.title) : yr(a) - yr(b)));
   } else if (sortOption === 'DATE') {
     filtered.sort((a, b) => String(b.addedTime).localeCompare(String(a.addedTime)));
   } else {
