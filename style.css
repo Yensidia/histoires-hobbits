@@ -320,7 +320,13 @@ button { font: inherit; color: inherit; }
   cursor: pointer;
 }
 .tracks .n { width: 32px; flex: none; color: var(--gold); font-family: var(--serif); font-variant-numeric: tabular-nums; }
-.tracks .tt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tracks .tb { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.tracks .tt { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tracks .pg { display: flex; flex-direction: column; gap: 4px; }
+.tracks .pg:empty { display: none; }
+.pbar { display: block; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.pbar i { display: block; height: 100%; background: var(--gold); border-radius: 2px; }
+.ptxt { font-size: 0.74rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .tracks li.cur .n, .tracks li.cur .tt { color: var(--primary); font-weight: 700; }
 
 /* ── Numéro de version ── */
