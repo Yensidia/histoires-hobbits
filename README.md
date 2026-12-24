@@ -1,9 +1,10 @@
 # Histoires pour les Hobbits : version web (iPhone, iPad, Android, ordinateur)
 
-**Version 2.3** (le numéro s'affiche en bas de la liste des albums)
+**Version 2.3.1** (le numéro s'affiche en bas de la liste des albums)
 
 ## Historique des versions
 
+- **2.3.1** : nouvelle icône d'écran d'accueil (médaillon aux glands) et favicon.
 - **2.3** : en mosaïque, les couvertures restent alignées sur une même ligne même quand un titre passe sur deux lignes.
 - **2.2.2** : relais plus économe (au plus 2 appels à Google par vérification, quel que soit le nombre d'albums) ; en cas d'échec de lecture, le message indique la réponse du relais.
 - **2.2.1** : le relais ne dépend plus du champ « parents » de Google (corrige l'erreur « dossier introuvable » en mode relais) ; le message d'erreur donne plus de détails.
