@@ -6,7 +6,7 @@
    dossier Drive partagé → un sous-dossier = un album.
    ════════════════════════════════════════════════════════════ */
 
-const VERSION = '2.5';
+const VERSION = '2.6';
 const CFG = window.CONFIG || {};
 const API = 'https://www.googleapis.com/drive/v3/files';
 const KEY = String(CFG.API_KEY || '').trim();

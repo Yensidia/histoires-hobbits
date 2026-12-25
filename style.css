@@ -411,6 +411,22 @@ body.has-mini .toast { bottom: calc(var(--safe-b) + 160px); }
   background: radial-gradient(circle, rgba(232, 184, 98, 0.38) 0%, rgba(232, 184, 98, 0.16) 36%, rgba(232, 184, 98, 0) 68%);
   animation: glow 4.6s ease-in-out infinite;
 }
+.loader-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.loader-by {
+  margin: clamp(10px, 3vmin, 22px) 0 0;
+  text-align: center;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: clamp(1.05rem, 3.6vmin, 1.5rem);
+  line-height: 1.35;
+  color: #e8b862;
+  text-shadow: 0 0 14px rgba(232, 184, 98, 0.45);
+}
 .loader-logo {
   position: relative;
   width: min(60vmin, 360px);
