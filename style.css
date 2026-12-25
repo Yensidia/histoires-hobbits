@@ -277,6 +277,15 @@ button { font: inherit; color: inherit; }
 #seek { width: 100%; margin: 18px 0 0; accent-color: var(--primary); height: 28px; }
 .times { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 
+.sleep-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin: 0 auto 18px; padding: 8px 18px; min-height: 40px;
+  font: inherit; font-size: 0.9rem; color: var(--muted);
+  background: transparent; border: 1px solid var(--gold); border-radius: 999px; cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.sleep-btn.on { color: #2a1708; background: var(--gold); font-weight: 700; }
+.sleep-ic { font-size: 1.1rem; line-height: 1; }
 .controls { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 18px; }
 .play-btn {
   width: 72px;

@@ -6,7 +6,7 @@
    dossier Drive partagé → un sous-dossier = un album.
    ════════════════════════════════════════════════════════════ */
 
-const VERSION = '2.6.1';
+const VERSION = '2.7';
 const CFG = window.CONFIG || {};
 const API = 'https://www.googleapis.com/drive/v3/files';
 const KEY = String(CFG.API_KEY || '').trim();
@@ -921,6 +921,69 @@ document.addEventListener('visibilitychange', () => {
   else refresh(false);
 });
 window.addEventListener('pagehide', saveProgress);
+
+/* ═════════════ Minuteur d'arrêt : 15 min → 30 min → 1 h → désactivé ═════════════ */
+const SLEEP_STEPS = [15, 30, 60];
+let sleepStep = -1;      // -1 = désactivé
+let sleepEnd = 0;
+let sleepTick = 0;
+let sleepFading = false;
+
+function sleepLabel() {
+  if (sleepStep < 0) return 'Minuteur d\'arrêt';
+  const left = Math.max(0, sleepEnd - Date.now());
+  const m = Math.floor(left / 60000), sec = Math.floor((left % 60000) / 1000);
+  return `Arrêt dans ${m}:${String(sec).padStart(2, '0')}`;
+}
+function renderSleep() {
+  const b = $('sleepBtn');
+  b.classList.toggle('on', sleepStep >= 0);
+  $('sleepTxt').textContent = sleepLabel();
+  b.setAttribute('aria-label', sleepStep < 0 ? 'Minuteur d\'arrêt : désactivé' : `Minuteur d'arrêt : ${SLEEP_STEPS[sleepStep]} minutes, ${sleepLabel()}`);
+}
+function sleepCancel() {
+  clearInterval(sleepTick); sleepTick = 0;
+  sleepStep = -1; sleepEnd = 0;
+  renderSleep();
+}
+function sleepFire() {
+  clearInterval(sleepTick); sleepTick = 0;
+  sleepStep = -1; sleepEnd = 0;
+  renderSleep();
+  if (audio.paused) return;
+  // Fondu de 5 s (ignoré par certains téléphones), puis pause.
+  sleepFading = true;
+  const v0 = audio.volume;
+  let n = 0;
+  const f = setInterval(() => {
+    n++;
+    try { audio.volume = Math.max(0, v0 * (1 - n / 10)); } catch (_) {}
+    if (n >= 10) {
+      clearInterval(f);
+      audio.pause();
+      try { audio.volume = v0; } catch (_) {}
+      sleepFading = false;
+      toast('Minuteur terminé : bonne nuit !');
+    }
+  }, 500);
+}
+function sleepCheck() {
+  if (sleepStep < 0) return;
+  if (Date.now() >= sleepEnd) sleepFire(); else renderSleep();
+}
+function sleepCycle() {
+  if (sleepFading) return;
+  sleepStep = sleepStep >= SLEEP_STEPS.length - 1 ? -1 : sleepStep + 1;
+  clearInterval(sleepTick); sleepTick = 0;
+  if (sleepStep < 0) { sleepEnd = 0; renderSleep(); toast('Minuteur désactivé'); return; }
+  sleepEnd = Date.now() + SLEEP_STEPS[sleepStep] * 60000;
+  sleepTick = setInterval(sleepCheck, 1000);
+  renderSleep();
+  toast(`Arrêt dans ${SLEEP_STEPS[sleepStep] === 60 ? '1 heure' : SLEEP_STEPS[sleepStep] + ' minutes'}`);
+}
+$('sleepBtn').addEventListener('click', sleepCycle);
+document.addEventListener('visibilitychange', sleepCheck);
+audio.addEventListener('timeupdate', sleepCheck);
 
 /* ═════════════ Démarrage ═════════════ */
 
