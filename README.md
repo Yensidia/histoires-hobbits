@@ -1,9 +1,10 @@
 # Histoires pour les Hobbits : version web (iPhone, iPad, Android, ordinateur)
 
-**Version 2.6** (le numéro s'affiche en bas de la liste des albums)
+**Version 2.6.1** (le numéro s'affiche en bas de la liste des albums)
 
 ## Historique des versions
 
+- **2.6.1** : correctif de mise à jour sur smartphone (le style pouvait rester ancien après une mise à jour). L'application recharge maintenant toujours ses fichiers à jour.
 - **2.6** : la signature « Par Tonton Pascal » s'affiche sous le logo sur l'écran de chargement.
 - **2.5** : reprise de lecture par morceau (chaque morceau garde sa position) avec, sur chaque morceau commencé, une barre de progression et le temps écouté, le temps restant et le pourcentage. Les anciennes positions sont reprises automatiquement.
 - **2.4** : nouveau tri « Année de création » (ordre chronologique d'après l'année inscrite dans les mp3 ; les albums sans année viennent à la fin).
